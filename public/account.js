@@ -79,7 +79,7 @@ async function openPlan(id) {
     $('plans').close();
     render();
     window.scrollTo({ top: 0 });
-    $('status').textContent = '已開啟「' + (d.name || d.theme || '未命名教案') + '」，可以開始編輯';
+    $('status').textContent = d.tplName ? '已開啟範本「' + d.tplName + '」：修改後，下次套用就會用新內容' : '已開啟「' + (d.name || d.theme || '未命名教案') + '」，可以開始編輯';
   } catch { $('status').textContent = '開啟失敗，請稍後再試'; }
 }
 addEventListener('popstate', () => location.reload());
@@ -90,7 +90,7 @@ $('plist').onclick = async e => {
   if (dup) {
     try {
       const r = await ajax('/api/plans/' + dup);
-      await ajax('/api/plans', 'POST', { ...r.data, name: (r.data.name || r.data.theme || '未命名教案') + '（副本）' });
+      await ajax('/api/plans', 'POST', { ...asPlain(r.data), name: (r.data.name || r.data.theme || '未命名教案') + '（副本）' });
       $('status').textContent = '已建立副本 ✓'; loadPlans();
     } catch { $('status').textContent = '複製失敗'; }
   }

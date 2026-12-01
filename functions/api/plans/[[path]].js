@@ -1,7 +1,7 @@
 // 教案 API：建立 / 讀取 / 儲存（含版本紀錄）。持有連結者即可編輯。
 import { currentUser } from '../../_lib/auth.js';
 const MAX = 1_800_000;
-const titleOf = d => String(d.name || d.theme || '未命名教案').slice(0, 60);
+const titleOf = d => d.tplName ? '【範本】' + String(d.tplName).slice(0, 40) : String(d.name || d.theme || '未命名教案').slice(0, 60);
 const s = (v, n) => String(v ?? '').slice(0, n);
 const metaOf = d => [s(d.theme, 60), s(d.cls, 30), s(d.age, 20), s(d.date, 12), s(d.tags, 100)];
 const json = (o, status = 200) =>
