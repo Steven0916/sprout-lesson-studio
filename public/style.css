@@ -14,3 +14,5 @@ dialog.wide h3{margin:8px 0 2px;font-size:16px}dialog.wide form+form{border-top:
 .prow.cur{background:#f6efe3;border-radius:8px;padding-left:8px;padding-right:8px}.badge{font-style:normal;font-size:12px;font-weight:600;background:#e9efe3;color:#44603f;border-radius:10px;padding:1px 8px;margin-left:6px}.prow a:hover b{text-decoration:underline}.prow a{cursor:pointer}
 .savebtn{background:#5d7d56;color:#fff;border-color:#5d7d56}
 @media(max-width:760px){.actions{flex-wrap:wrap}.actions button{flex:1 1 30%;white-space:nowrap}.actions .savebtn{flex-basis:100%}.brand{white-space:nowrap;font-size:18px;gap:6px}.brand i{width:30px;height:30px;font-size:22px}}
+details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;font-size:13px;font-weight:700;color:#5f6f58}details .chip{font-size:13px;align-items:flex-start;line-height:1.4}details[open]{max-height:380px;overflow:auto}
+details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;font-size:13px;font-weight:700;color:#5f6f58}details .chip{font-size:13px;align-items:flex-start;line-height:1.4}details[open]{max-height:380px;overflow:auto}

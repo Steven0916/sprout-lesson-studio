@@ -26,7 +26,7 @@ function generatePlan(idea, age, type) {
     theme: fill(t.theme, x),
     name: fill(pick(t.names), x),
     goals: t.goals.map(g => fill(g, x)).join('\n'),
-    stages: t.stages.map(s => ({ name: s.name, time: String(Math.max(3, Math.round(s.t * k))), body: fill(pick(s.body), x), ind: s.ind.join('\n') })),
+    stages: t.stages.map(s => ({ name: s.name, time: String(Math.max(3, Math.round(s.t * k))), body: fill(pick(s.body), x), ind: resolveInd(s.ind, bandsOfAge(age) || ['中']) })),
     reflection: '',
     _hint: fill(t.refl, x),
   };
