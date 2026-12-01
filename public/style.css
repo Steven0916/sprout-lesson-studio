@@ -16,3 +16,5 @@ dialog.wide h3{margin:8px 0 2px;font-size:16px}dialog.wide form+form{border-top:
 @media(max-width:760px){.actions{flex-wrap:wrap}.actions button{flex:1 1 30%;white-space:nowrap}.actions .savebtn{flex-basis:100%}.brand{white-space:nowrap;font-size:18px;gap:6px}.brand i{width:30px;height:30px;font-size:22px}}
 details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;font-size:13px;font-weight:700;color:#5f6f58}details .chip{font-size:13px;align-items:flex-start;line-height:1.4}details[open]{max-height:380px;overflow:auto}
 details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;font-size:13px;font-weight:700;color:#5f6f58}details .chip{font-size:13px;align-items:flex-start;line-height:1.4}details[open]{max-height:380px;overflow:auto}
+/* 預覽頁面：保持 A4 比例，但內容較長時（例如課綱指標）自動撐高，避免內容溢出蓋到下一頁 */
+.page{min-height:auto}

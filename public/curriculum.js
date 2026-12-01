@@ -15,5 +15,5 @@ function aspectItems(aspect, bands, limit) {
   }
   return limit ? out.slice(0, limit) : out;
 }
-// 以學習面向代碼＋年齡層，產生「編號 指標」多行文字（每個面向取第一條）
-const resolveInd = (aspects, bands) => aspects.flatMap(a => aspectItems(a, bands, bands.length)).join('\n');
+// 以學習面向代碼＋年齡層，產生「編號 指標」多行文字（每個面向取第一條，避免教案頁面過長）
+const resolveInd = (aspects, bands) => aspects.flatMap(a => aspectItems(a, bands, 1)).join('\n');
