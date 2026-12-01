@@ -27,7 +27,7 @@ function rowHtml(r, dd) {
     case 'pair': return '<tr><td>' + esc(zw(r.label)) + '</td><td colspan="2">' + esc(zw(r.text)) + '</td></tr>';
     case 'head': return '<tr class="center"><td colspan="2">活動過程</td><td>學習指標</td></tr>';
     case 'stage': return '<tr><td colspan="2">' + esc(zw(r.a)) + '</td><td>' + esc(zw(r.b)) + '</td></tr>';
-    case 'refl': return '<tr><td colspan="3">' + esc(zw((r.head ? r.head + '\n' : '') + r.text)) + '</td></tr>';
+    case 'refl': return '<tr' + (r.head ? ' class="refl"' : '') + '><td colspan="3">' + esc(zw((r.head ? r.head + '\n' : '') + r.text)) + '</td></tr>';
   }
   return '';
 }

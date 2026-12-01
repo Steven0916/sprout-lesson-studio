@@ -15,7 +15,8 @@ const toRows=r=>{
   if(r.t==='pair')return[pair(r.label,r.text)];
   if(r.t==='head')return[row(cell('活動過程',2,{center:true}),cell('學習指標',1,{center:true}))];
   if(r.t==='stage')return[row(cell(r.a,2),cell(r.b))];
-  return[row(cell((r.head?r.head+'\n':'')+r.text,3))];
+  // 試教省思：至少保留約 8 行的書寫空間（2550 twips = 170px，與預覽 .refl 相同），文字從上方開始
+  return[new TableRow({cantSplit:true,...(r.head?{height:{value:2550,rule:'atLeast'}}:{}),children:[cell((r.head?r.head+'\n':'')+r.text,3,{verticalAlign:'top'})]})];
 };
 const breakP=()=>new Paragraph({pageBreakBefore:true,spacing:{before:0,after:0,line:20,lineRule:'exact'},children:[new TextRun({text:'',size:2})]});
 const photos=[row(cell('照片',2,{center:true}))];for(let i=0;i<4;i+=2){photos.push(new TableRow({height:{value:3300,rule:'atLeast'},children:[i,i+1].map(j=>{const img=data.photos[j];if(!img)return cell('');const ratio=Math.min(300/img.w,202/img.h,1);return cell('',1,{children:[new Paragraph({alignment:'center',children:[new ImageRun({type:'jpg',data:Uint8Array.from(atob(img.src.split(',')[1]),x=>x.charCodeAt(0)),transformation:{width:Math.max(1,Math.round(img.w*ratio)),height:Math.max(1,Math.round(img.h*ratio))}})]})]})})}))}
