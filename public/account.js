@@ -29,6 +29,7 @@ $('aform').onsubmit = async e => {
     else if (r.needsCode) $('status').textContent = '登入成功；建議到「我的教案 → 帳號設定」產生復原碼';
     // 把目前這份教案歸到此帳號底下
     if (planId || JSON.stringify(d) !== JSON.stringify(blank())) sync();
+    if (pendingSave) { pendingSave = false; if (!r.recoveryCode) saveNow(); else $('rcok').addEventListener('click', saveNow, { once: true }); }
   } catch (err) {
     $('aerr').textContent = err.message || '登入失敗';
   } finally {

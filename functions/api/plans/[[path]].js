@@ -59,7 +59,7 @@ export async function onRequest({ request, env, params }) {
     if (!sub && method === 'PUT') {
       const body = await request.text();
       if (body.length > MAX) return json({ error: 'too_large' }, 413);
-      const { rev, data } = JSON.parse(body);
+      const { rev, data, snapshot } = JSON.parse(body);
       if (!valid(data)) return json({ error: 'bad_data' }, 400);
       const text = JSON.stringify(data);
       const cur = await env.DB.prepare('SELECT rev,data,updated_at FROM plans WHERE id=?').bind(id).first();
@@ -69,7 +69,7 @@ export async function onRequest({ request, env, params }) {
       const last = await env.DB.prepare('SELECT created_at FROM versions WHERE plan_id=? ORDER BY id DESC LIMIT 1').bind(id).first();
       const stmts = [env.DB.prepare('UPDATE plans SET data=?,rev=?,updated_at=?,title=?,owner_id=COALESCE(owner_id,?),theme=?,cls=?,age=?,plan_date=?,tags=? WHERE id=? AND rev=?').bind(text, next, now, titleOf(data), user ? user.id : null, ...metaOf(data), id, rev)];
       // 距離上一份紀錄超過 3 分鐘才新增版本，並只保留最近 40 筆
-      if (!last || Date.parse(now) - Date.parse(last.created_at) > 180_000) {
+      if (snapshot === true || !last || Date.parse(now) - Date.parse(last.created_at) > 180_000) {
         stmts.push(env.DB.prepare('INSERT INTO versions (plan_id,rev,data,created_at) VALUES (?,?,?,?)').bind(id, next, text, now));
         stmts.push(env.DB.prepare('DELETE FROM versions WHERE plan_id=? AND id NOT IN (SELECT id FROM versions WHERE plan_id=? ORDER BY id DESC LIMIT 40)').bind(id, id));
       }

@@ -1,18 +1,7 @@
-/* 建立副本、我的範本庫 */
+/* 保存當前教案、我的範本庫 */
 // 範本教案複製或套用時，拿掉「範本」身分與標籤，變成一般教案
 const asPlain = p => { const q = { ...p }; delete q.tplName; q.tags = String(q.tags || '').split(/[,，、]/).map(t => t.trim()).filter(t => t && t !== '範本').join(', '); return q; };
 const keepMine = () => ({ intern: d.intern, cls: d.cls, date: d.date });
-
-// 建立副本：把目前的教案複製成新的一份並切換過去
-$('copy').onclick = async () => {
-  if (JSON.stringify(d) === JSON.stringify(blank())) { $('status').textContent = '目前是空白教案，沒有東西可複製'; return; }
-  $('status').textContent = '複製中…';
-  try {
-    if (planId && dirty) { clearTimeout(timer); await flush(); }
-    const r = await ajax('/api/plans', 'POST', { ...asPlain(d), name: (d.name || d.theme || '未命名教案') + '（副本）' });
-    location.href = location.pathname + '?id=' + r.id;
-  } catch { $('status').textContent = '複製失敗，請稍後再試'; }
-};
 
 // 我的範本
 const loadTemplates = async () => {
@@ -57,3 +46,37 @@ $('tlist').onclick = async e => {
     } catch { $('terr').textContent = '套用失敗'; }
   }
 };
+
+// 保存當前教案：立即存到雲端並收進「我的教案」；每按一次都更新同一份並留一個版本
+let pendingSave = false;
+const hhmm = () => new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+async function saveNow() {
+  if (JSON.stringify(d) === JSON.stringify(blank())) { $('status').textContent = '還沒有內容可以保存'; return; }
+  if (!me) {
+    pendingSave = true;
+    $('status').textContent = '請先登入，教案才會保存到你的帳號';
+    showAuth();
+    return;
+  }
+  const btn = $('savebtn');
+  btn.disabled = true;
+  $('status').textContent = '保存中…';
+  try {
+    clearTimeout(timer);
+    while (syncing) await new Promise(r => setTimeout(r, 150));
+    const unchanged = planId && !dirty && JSON.stringify(d) === lastSnap;
+    if (!unchanged) { forceSnap = true; await flush(); }
+    if (dirty || !planId) throw new Error('not saved');
+    // 若這份教案還沒歸屬任何人（例如登入前建立），保存時已一併歸到本帳號
+    $('status').textContent = '已保存到「我的教案」✓ ' + hhmm();
+    btn.textContent = '✓　已保存';
+    setTimeout(() => btn.textContent = '💾　保存當前教案', 2000);
+  } catch {
+    $('status').textContent = '保存失敗，內容仍留在本機，請稍後再按一次';
+  } finally {
+    forceSnap = false;
+    btn.disabled = false;
+  }
+}
+$('savebtn').onclick = saveNow;
+addEventListener('beforeunload', e => { if (dirty || syncing) { e.preventDefault(); e.returnValue = ''; } });
