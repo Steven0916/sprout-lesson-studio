@@ -94,7 +94,7 @@ function paginate(dd) {
 const photoSize = img => { const k = Math.min(300 / img.w, 202 / img.h, 1); return [Math.max(1, Math.round(img.w * k)), Math.max(1, Math.round(img.h * k))]; };
 function photosHtml(dd) {
   const cell = j => { const img = dd.photos[j]; if (!img) return '<td class="center"></td>'; const [w, h] = photoSize(img); return '<td class="center"><img alt="活動照片" src="' + esc(img.src) + '" style="width:' + w + 'px;height:' + h + 'px"></td>'; };
-  return '<table class="pt"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tbody><tr class="center"><td colspan="2">照片</td></tr>' + [0, 2].map(i => '<tr class="prow">' + cell(i) + cell(i + 1) + '</tr>').join('') + '</tbody></table>';
+  return '<table class="pt"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tbody><tr class="center"><td colspan="2">照片</td></tr>' + [0, 2].map(i => '<tr class="phrow">' + cell(i) + cell(i + 1) + '</tr>').join('') + '</tbody></table>';
 }
 function fitSheets() {
   const tray = document.querySelector('.tray'); if (!tray) return;

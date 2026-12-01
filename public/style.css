@@ -28,6 +28,6 @@ details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;
 .pt{width:100%;border-collapse:collapse;table-layout:fixed}
 .pt td{border:1px solid #74736b;padding:4.33px 5.67px;white-space:pre-wrap;overflow-wrap:break-word;line-break:strict;vertical-align:middle;line-height:20px}
 .pt .center td,.pt td.center{text-align:center}
-.pt .prow td{height:220px;padding:4px}.pt img{display:block;margin:0 auto}
+.pt .phrow td{height:220px;padding:4px}.pt img{display:block;margin:0 auto}
 .pmeasure{position:absolute;left:-10000px;top:0;width:658px;visibility:hidden}
 .pno{text-align:center;font-size:12px;color:#8a8176;margin:4px 0 14px}
