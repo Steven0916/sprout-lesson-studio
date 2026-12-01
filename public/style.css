@@ -10,3 +10,4 @@ dialog.wide h3{margin:8px 0 2px;font-size:16px}dialog.wide form+form{border-top:
 .copyrow{display:flex;gap:6px}.copyrow input{flex:1}dialog.wide>label.field{margin:12px 0}
 #robar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:#e9efe3;color:#44603f;padding:10px 4%;font-size:15px}
 .ro .idea,.ro .editor,.ro .actions button:not(#export){display:none}.ro .workspace{grid-template-columns:1fr}.ro #mine{display:none}
+#psearch{margin:8px 0}#ptags{margin:0 0 6px}#ptags button.on{background:#ae6045;color:#fff;border-color:#ae6045}.prow .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.prow .tg i{font-style:normal;font-size:12px;background:#f1e9dc;color:#8a5a43;border-radius:10px;padding:1px 8px}.prow>span{flex:1;display:grid}.prow button{min-height:34px;padding:4px 10px}

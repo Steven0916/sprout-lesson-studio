@@ -2,6 +2,8 @@
 import { currentUser } from '../../_lib/auth.js';
 const MAX = 1_800_000;
 const titleOf = d => String(d.name || d.theme || '未命名教案').slice(0, 60);
+const s = (v, n) => String(v ?? '').slice(0, n);
+const metaOf = d => [s(d.theme, 60), s(d.cls, 30), s(d.age, 20), s(d.date, 12), s(d.tags, 100)];
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const newId = () => { const a = crypto.getRandomValues(new Uint8Array(12)); return [...a].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''); };
@@ -15,7 +17,7 @@ export async function onRequest({ request, env, params }) {
     const user = await currentUser(request, env);
     if (!id && method === 'GET') {
       if (!user) return json({ error: 'unauthorized' }, 401);
-      const { results } = await env.DB.prepare('SELECT id,title,updated_at FROM plans WHERE owner_id=? ORDER BY updated_at DESC LIMIT 100').bind(user.id).all();
+      const { results } = await env.DB.prepare('SELECT id,title,updated_at,theme,cls,age,plan_date AS date,tags FROM plans WHERE owner_id=? ORDER BY updated_at DESC LIMIT 200').bind(user.id).all();
       return json({ plans: results });
     }
     if (id && !sub && method === 'DELETE') {
@@ -36,7 +38,7 @@ export async function onRequest({ request, env, params }) {
       if (!valid(JSON.parse(text))) return json({ error: 'bad_data' }, 400);
       const nid = newId();
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO plans (id,data,rev,created_at,updated_at,owner_id,title,view_id) VALUES (?,?,1,?,?,?,?,?)').bind(nid, text, now, now, user ? user.id : null, titleOf(JSON.parse(text)), newId()),
+        env.DB.prepare('INSERT INTO plans (id,data,rev,created_at,updated_at,owner_id,title,view_id,theme,cls,age,plan_date,tags) VALUES (?,?,1,?,?,?,?,?,?,?,?,?,?)').bind(nid, text, now, now, user ? user.id : null, titleOf(JSON.parse(text)), newId(), ...metaOf(JSON.parse(text))),
         env.DB.prepare('INSERT INTO versions (plan_id,rev,data,created_at) VALUES (?,1,?,?)').bind(nid, text, now),
       ]);
       return json({ id: nid, rev: 1, updated_at: now }, 201);
@@ -65,7 +67,7 @@ export async function onRequest({ request, env, params }) {
       if (cur.rev !== rev) return json({ error: 'conflict', rev: cur.rev, updated_at: cur.updated_at, data: JSON.parse(cur.data) }, 409);
       const next = cur.rev + 1;
       const last = await env.DB.prepare('SELECT created_at FROM versions WHERE plan_id=? ORDER BY id DESC LIMIT 1').bind(id).first();
-      const stmts = [env.DB.prepare('UPDATE plans SET data=?,rev=?,updated_at=?,title=?,owner_id=COALESCE(owner_id,?) WHERE id=? AND rev=?').bind(text, next, now, titleOf(data), user ? user.id : null, id, rev)];
+      const stmts = [env.DB.prepare('UPDATE plans SET data=?,rev=?,updated_at=?,title=?,owner_id=COALESCE(owner_id,?),theme=?,cls=?,age=?,plan_date=?,tags=? WHERE id=? AND rev=?').bind(text, next, now, titleOf(data), user ? user.id : null, ...metaOf(data), id, rev)];
       // 距離上一份紀錄超過 3 分鐘才新增版本，並只保留最近 40 筆
       if (!last || Date.parse(now) - Date.parse(last.created_at) > 180_000) {
         stmts.push(env.DB.prepare('INSERT INTO versions (plan_id,rev,data,created_at) VALUES (?,?,?,?)').bind(id, next, text, now));

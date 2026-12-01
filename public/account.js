@@ -41,25 +41,44 @@ $('logout').onclick = async () => {
 };
 
 const fmt = s => new Date(s).toLocaleString('zh-TW', { hour12: false });
-$('mine').onclick = async () => {
-  const box = $('plist');
-  box.textContent = '載入中…';
-  $('plans').showModal();
-  try {
-    const { plans } = await ajax('/api/plans');
-    box.innerHTML = plans.length ? plans.map(p =>
-      '<div class="prow"><a href="?id=' + p.id + '"><b>' + esc(p.title || '未命名教案') + '</b><small>' + fmt(p.updated_at) + '</small></a><button data-del="' + p.id + '" aria-label="刪除">刪除</button></div>'
-    ).join('') : '<p class="note">還沒有教案。開始編輯後會自動存到你的帳號。</p>';
-  } catch { box.textContent = '讀取失敗，請稍後再試。'; }
-};
+let allPlans = [], activeTag = '';
+const tagsOf = p => String(p.tags || '').split(/[,，、]/).map(t => t.trim()).filter(Boolean);
+function renderPlans() {
+  const q = $('psearch').value.trim().toLowerCase();
+  const tags = [...new Set(allPlans.flatMap(tagsOf))];
+  $('ptags').innerHTML = tags.length ? '標籤：' + tags.map(t => '<button data-tag="' + esc(t) + '"' + (t === activeTag ? ' class="on"' : '') + '>' + esc(t) + '</button>').join('') : '';
+  const rows = allPlans.filter(p => (!activeTag || tagsOf(p).includes(activeTag)) && (!q || [p.title, p.theme, p.cls, p.age, p.tags, p.date].join(' ').toLowerCase().includes(q)));
+  $('plist').innerHTML = rows.length ? rows.map(p => {
+    const meta = [p.age, p.cls, p.theme, p.date].filter(Boolean).map(esc).join(' · ');
+    return '<div class="prow"><a href="?id=' + p.id + '"><b>' + esc(p.title || '未命名教案') + '</b><small>' + (meta ? meta + '　' : '') + '更新 ' + fmt(p.updated_at) + '</small>' +
+      (tagsOf(p).length ? '<span class="tg">' + tagsOf(p).map(t => '<i>' + esc(t) + '</i>').join('') + '</span>' : '') + '</a>' +
+      '<button data-dup="' + p.id + '">複製</button><button data-del="' + p.id + '">刪除</button></div>';
+  }).join('') : '<p class="note">' + (allPlans.length ? '沒有符合的教案。' : '還沒有教案。開始編輯後會自動存到你的帳號。') + '</p>';
+}
+async function loadPlans() {
+  $('plist').textContent = '載入中…';
+  try { allPlans = (await ajax('/api/plans')).plans; renderPlans(); }
+  catch { $('plist').textContent = '讀取失敗，請稍後再試。'; }
+}
+$('mine').onclick = () => { activeTag = ''; $('psearch').value = ''; $('plans').showModal(); loadPlans(); };
+$('psearch').oninput = renderPlans;
+$('ptags').onclick = e => { const t = e.target.dataset.tag; if (t === undefined) return; activeTag = activeTag === t ? '' : t; renderPlans(); };
 $('plist').onclick = async e => {
-  const id = e.target.dataset.del;
-  if (!id || !confirm('確定刪除這份教案？刪除後無法復原。')) return;
-  try {
-    await ajax('/api/plans/' + id, 'DELETE');
-    if (id === planId) { planId = null; rev = 0; history.replaceState(null, '', location.pathname); }
-    $('mine').click();
-  } catch { $('status').textContent = '刪除失敗'; }
+  const { del, dup } = e.target.dataset;
+  if (dup) {
+    try {
+      const r = await ajax('/api/plans/' + dup);
+      await ajax('/api/plans', 'POST', { ...r.data, name: (r.data.name || r.data.theme || '未命名教案') + '（副本）' });
+      $('status').textContent = '已建立副本 ✓'; loadPlans();
+    } catch { $('status').textContent = '複製失敗'; }
+  }
+  if (del && confirm('確定刪除這份教案？刪除後無法復原。')) {
+    try {
+      await ajax('/api/plans/' + del, 'DELETE');
+      if (del === planId) { planId = null; rev = 0; history.replaceState(null, '', location.pathname); }
+      loadPlans();
+    } catch { $('status').textContent = '刪除失敗'; }
+  }
 };
 $('pnew').onclick = () => {
   $('plans').close();
