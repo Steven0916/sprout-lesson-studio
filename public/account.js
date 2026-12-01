@@ -50,9 +50,10 @@ function renderPlans() {
   const rows = allPlans.filter(p => (!activeTag || tagsOf(p).includes(activeTag)) && (!q || [p.title, p.theme, p.cls, p.age, p.tags, p.date].join(' ').toLowerCase().includes(q)));
   $('plist').innerHTML = rows.length ? rows.map(p => {
     const meta = [p.age, p.cls, p.theme, p.date].filter(Boolean).map(esc).join(' · ');
-    return '<div class="prow"><a href="?id=' + p.id + '"><b>' + esc(p.title || '未命名教案') + '</b><small>' + (meta ? meta + '　' : '') + '更新 ' + fmt(p.updated_at) + '</small>' +
+    const cur = p.id === planId;
+    return '<div class="prow' + (cur ? ' cur' : '') + '"><a href="?id=' + p.id + '" data-open="' + p.id + '"><b>' + esc(p.title || '未命名教案') + (cur ? ' <em class="badge">編輯中</em>' : '') + '</b><small>' + (meta ? meta + '　' : '') + '更新 ' + fmt(p.updated_at) + '</small>' +
       (tagsOf(p).length ? '<span class="tg">' + tagsOf(p).map(t => '<i>' + esc(t) + '</i>').join('') + '</span>' : '') + '</a>' +
-      '<button data-dup="' + p.id + '">複製</button><button data-del="' + p.id + '">刪除</button></div>';
+      '<button class="primary" data-open="' + p.id + '">' + (cur ? '回到編輯' : '編輯') + '</button><button data-dup="' + p.id + '">複製</button><button data-del="' + p.id + '">刪除</button></div>';
   }).join('') : '<p class="note">' + (allPlans.length ? '沒有符合的教案。' : '還沒有教案。開始編輯後會自動存到你的帳號。') + '</p>';
 }
 async function loadPlans() {
@@ -63,7 +64,28 @@ async function loadPlans() {
 $('mine').onclick = () => { activeTag = ''; $('psearch').value = ''; $('plans').showModal(); loadPlans(); };
 $('psearch').oninput = renderPlans;
 $('ptags').onclick = e => { const t = e.target.dataset.tag; if (t === undefined) return; activeTag = activeTag === t ? '' : t; renderPlans(); };
+// 在頁面內直接開啟教案進行編輯（不重新整理），切換前先把目前內容存好
+async function openPlan(id) {
+  if (id === planId) { $('plans').close(); $('status').textContent = '回到編輯中的教案'; return; }
+  $('status').textContent = '開啟中…';
+  try {
+    clearTimeout(timer);
+    if (planId && dirty) await flush();
+    const r = await ajax('/api/plans/' + id);
+    planId = id; rev = r.rev; d = { ...blank(), ...r.data }; tab = 0; dirty = false;
+    lastSnap = JSON.stringify(d);
+    try { localStorage.setItem(storageKey, lastSnap); } catch {}
+    history.pushState(null, '', '?id=' + id);
+    $('plans').close();
+    render();
+    window.scrollTo({ top: 0 });
+    $('status').textContent = '已開啟「' + (d.name || d.theme || '未命名教案') + '」，可以開始編輯';
+  } catch { $('status').textContent = '開啟失敗，請稍後再試'; }
+}
+addEventListener('popstate', () => location.reload());
 $('plist').onclick = async e => {
+  const open = e.target.closest('[data-open]');
+  if (open) { e.preventDefault(); openPlan(open.dataset.open); return; }
   const { del, dup } = e.target.dataset;
   if (dup) {
     try {
