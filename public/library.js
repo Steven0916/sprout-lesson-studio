@@ -80,3 +80,15 @@ async function saveNow() {
 }
 $('savebtn').onclick = saveNow;
 addEventListener('beforeunload', e => { if (dirty || syncing) { e.preventDefault(); e.returnValue = ''; } });
+
+// 點選小視窗外的空白處即可關閉（復原碼視窗只顯示一次，不開放，避免誤關）
+document.querySelectorAll('dialog').forEach(dlg => {
+  if (dlg.id === 'rc') return;
+  let downOutside = false;
+  const outside = e => {
+    const r = dlg.getBoundingClientRect();
+    return e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  dlg.addEventListener('mousedown', e => { downOutside = outside(e); });
+  dlg.addEventListener('click', e => { if (downOutside && outside(e)) dlg.close(); downOutside = false; });
+});
