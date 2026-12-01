@@ -2,7 +2,7 @@
    版面規格（與 Word 匯出相同）：A4 794×1123px、邊界 上下1.5cm／左右1.8cm → 內容區 658×1009px；
    內文 12pt、行高固定 15pt（=20px），所以每頁能放幾行是確定的，不受字型度量差異影響。
    預留約 7% 的安全高度，避免不同電腦的換行差異讓 Word 多出一個空白頁。 */
-const PG = { W: 794, H: 1123, PADY: 57, PADX: 68, BUDGET: 940, TITLE_H: 28, COLS: [24, 39, 37] };
+const PG = { W: 794, H: 1123, PADY: 57, PADX: 68, BUDGET: 960, TITLE_H: 28, COLS: [24, 39, 37] };
 
 const cleanText = t => String(t ?? '').replace(/\r/g, '').replace(/\n+$/, '');
 const zw = t => (t === '' ? '​' : t);   // 空白儲存格仍佔一行，與 Word 的空段落一致
