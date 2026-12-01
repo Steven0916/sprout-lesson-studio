@@ -99,11 +99,11 @@ function photosHtml(dd) {
 function fitSheets() {
   const tray = document.querySelector('.tray'); if (!tray) return;
   const s = Math.min(1, Math.max(0.3, (tray.clientWidth - 40) / PG.W));
-  $('paper').style.setProperty('--s', s);
+  document.getElementById('paper').style.setProperty('--s', s);
 }
 function preview() {
   const pages = paginate(d), total = pages.length;
-  $('paper').innerHTML = pages.map((p, i) => {
+  document.getElementById('paper').innerHTML = pages.map((p, i) => {
     const inner = p.photos ? photosHtml(d) : (i === 0 ? '<h3 class="stitle">' + esc(title) + '</h3>' : '') + tableHtml(p, d);
     return '<div class="sheetwrap"><div class="sheet">' + inner + '</div></div><div class="pno">第 ' + (i + 1) + ' / ' + total + ' 頁</div>';
   }).join('');
@@ -112,5 +112,4 @@ function preview() {
   if (small) small.textContent = 'A4 直式 · 共 ' + total + ' 頁';
 }
 if (window.ResizeObserver && document.querySelector('.tray')) new ResizeObserver(fitSheets).observe(document.querySelector('.tray'));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(preview);
-preview();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (typeof d !== "undefined") preview(); });
