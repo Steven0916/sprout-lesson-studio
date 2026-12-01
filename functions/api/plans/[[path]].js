@@ -1,5 +1,7 @@
 // 教案 API：建立 / 讀取 / 儲存（含版本紀錄）。持有連結者即可編輯。
+import { currentUser } from '../../_lib/auth.js';
 const MAX = 1_800_000;
+const titleOf = d => String(d.name || d.theme || '未命名教案').slice(0, 60);
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const newId = () => { const a = crypto.getRandomValues(new Uint8Array(12)); return [...a].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''); };
@@ -10,13 +12,26 @@ export async function onRequest({ request, env, params }) {
   const method = request.method;
   const now = new Date().toISOString();
   try {
+    const user = await currentUser(request, env);
+    if (!id && method === 'GET') {
+      if (!user) return json({ error: 'unauthorized' }, 401);
+      const { results } = await env.DB.prepare('SELECT id,title,updated_at FROM plans WHERE owner_id=? ORDER BY updated_at DESC LIMIT 100').bind(user.id).all();
+      return json({ plans: results });
+    }
+    if (id && !sub && method === 'DELETE') {
+      if (!user) return json({ error: 'unauthorized' }, 401);
+      const r = await env.DB.prepare('DELETE FROM plans WHERE id=? AND owner_id=?').bind(id, user.id).run();
+      if (!r.meta.changes) return json({ error: 'not_found' }, 404);
+      await env.DB.prepare('DELETE FROM versions WHERE plan_id=?').bind(id).run();
+      return json({ ok: true });
+    }
     if (!id && method === 'POST') {
       const text = await request.text();
       if (text.length > MAX) return json({ error: 'too_large' }, 413);
       if (!valid(JSON.parse(text))) return json({ error: 'bad_data' }, 400);
       const nid = newId();
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO plans (id,data,rev,created_at,updated_at) VALUES (?,?,1,?,?)').bind(nid, text, now, now),
+        env.DB.prepare('INSERT INTO plans (id,data,rev,created_at,updated_at,owner_id,title) VALUES (?,?,1,?,?,?,?)').bind(nid, text, now, now, user ? user.id : null, titleOf(JSON.parse(text))),
         env.DB.prepare('INSERT INTO versions (plan_id,rev,data,created_at) VALUES (?,1,?,?)').bind(nid, text, now),
       ]);
       return json({ id: nid, rev: 1, updated_at: now }, 201);
@@ -38,7 +53,7 @@ export async function onRequest({ request, env, params }) {
       if (cur.rev !== rev) return json({ error: 'conflict', rev: cur.rev, updated_at: cur.updated_at, data: JSON.parse(cur.data) }, 409);
       const next = cur.rev + 1;
       const last = await env.DB.prepare('SELECT created_at FROM versions WHERE plan_id=? ORDER BY id DESC LIMIT 1').bind(id).first();
-      const stmts = [env.DB.prepare('UPDATE plans SET data=?,rev=?,updated_at=? WHERE id=? AND rev=?').bind(text, next, now, id, rev)];
+      const stmts = [env.DB.prepare('UPDATE plans SET data=?,rev=?,updated_at=?,title=?,owner_id=COALESCE(owner_id,?) WHERE id=? AND rev=?').bind(text, next, now, titleOf(data), user ? user.id : null, id, rev)];
       // 距離上一份紀錄超過 3 分鐘才新增版本，並只保留最近 40 筆
       if (!last || Date.parse(now) - Date.parse(last.created_at) > 180_000) {
         stmts.push(env.DB.prepare('INSERT INTO versions (plan_id,rev,data,created_at) VALUES (?,?,?,?)').bind(id, next, text, now));

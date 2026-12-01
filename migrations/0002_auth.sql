@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  fails INTEGER NOT NULL DEFAULT 0,
+  locked_until TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  expires_at TEXT NOT NULL
+);
+ALTER TABLE plans ADD COLUMN owner_id INTEGER;
+ALTER TABLE plans ADD COLUMN title TEXT;
+CREATE INDEX IF NOT EXISTS idx_plans_owner ON plans(owner_id, updated_at DESC);
