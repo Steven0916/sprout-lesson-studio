@@ -1,0 +1,11 @@
+{
+  "name": "sprout-lesson-studio",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public --d1=DB --port 8788",
+    "db:local": "wrangler d1 migrations apply sprout-lesson-db --local",
+    "db:remote": "wrangler d1 migrations apply sprout-lesson-db --remote",
+    "deploy": "wrangler pages deploy public --project-name sprout-lesson-studio"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}
