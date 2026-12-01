@@ -4,3 +4,9 @@
 .idea{background:#fffefa;border:1px solid #e5d7c6;border-radius:15px;padding:16px 20px;margin-top:17px}.idea h2{margin:0 0 10px;font-size:18px}.irow{display:grid;grid-template-columns:1fr 110px 150px auto;gap:8px}.egs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;color:#766d61}.egs button{min-height:30px;padding:3px 10px;border-radius:20px;font-size:13px}.idea .note{margin:8px 0 0}
 dialog.wide{max-width:min(460px,92vw);width:100%}dialog.wide div{text-align:left}dialog.wide form{display:grid;gap:12px}.brow{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.err{color:#b0412c;margin:0;min-height:1.2em;font-size:14px}.prow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee7dd;padding:8px 0}.prow a{flex:1;text-decoration:none;color:inherit;display:grid}.prow small{color:#8a8176}#plist{max-height:50vh;overflow:auto}
 @media(max-width:760px){.irow{grid-template-columns:1fr 1fr}.irow input,.irow button{grid-column:1/-1}.hd{gap:4px}.hd button{padding:5px 8px;font-size:13px}}
+.linkbtn{background:none;border:0;color:#985238;text-decoration:underline;padding:4px;min-height:0;font-weight:500}
+.code{font:700 22px/1.4 Consolas,monospace;letter-spacing:2px;text-align:center;background:#f6f1e7;border:1px dashed #c9b79c;border-radius:10px;padding:14px;margin:12px 0;user-select:all}
+dialog.wide h3{margin:8px 0 2px;font-size:16px}dialog.wide form+form{border-top:1px solid #eee7dd;padding-top:10px;margin-top:10px}
+.copyrow{display:flex;gap:6px}.copyrow input{flex:1}dialog.wide>label.field{margin:12px 0}
+#robar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:#e9efe3;color:#44603f;padding:10px 4%;font-size:15px}
+.ro .idea,.ro .editor,.ro .actions button:not(#export){display:none}.ro .workspace{grid-template-columns:1fr}.ro #mine{display:none}

@@ -25,6 +25,8 @@ $('aform').onsubmit = async e => {
     $('auth').close();
     paintAccount();
     $('status').textContent = r.created ? '歡迎！已為你建立帳號 ✓' : '登入成功 ✓';
+    if (r.recoveryCode) showCode(r.recoveryCode);
+    else if (r.needsCode) $('status').textContent = '登入成功；建議到「我的教案 → 帳號設定」產生復原碼';
     // 把目前這份教案歸到此帳號底下
     if (planId || JSON.stringify(d) !== JSON.stringify(blank())) sync();
   } catch (err) {

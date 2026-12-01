@@ -25,13 +25,18 @@ export async function onRequest({ request, env, params }) {
       await env.DB.prepare('DELETE FROM versions WHERE plan_id=?').bind(id).run();
       return json({ ok: true });
     }
+    // 唯讀連結：/api/plans/view/<view_id>，只回傳內容，不含編輯用的 id
+    if (id === 'view' && sub && !vid && method === 'GET') {
+      const r = await env.DB.prepare('SELECT data,title,updated_at FROM plans WHERE view_id=?').bind(sub).first();
+      return r ? json({ title: r.title, updated_at: r.updated_at, data: JSON.parse(r.data) }) : json({ error: 'not_found' }, 404);
+    }
     if (!id && method === 'POST') {
       const text = await request.text();
       if (text.length > MAX) return json({ error: 'too_large' }, 413);
       if (!valid(JSON.parse(text))) return json({ error: 'bad_data' }, 400);
       const nid = newId();
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO plans (id,data,rev,created_at,updated_at,owner_id,title) VALUES (?,?,1,?,?,?,?)').bind(nid, text, now, now, user ? user.id : null, titleOf(JSON.parse(text))),
+        env.DB.prepare('INSERT INTO plans (id,data,rev,created_at,updated_at,owner_id,title,view_id) VALUES (?,?,1,?,?,?,?,?)').bind(nid, text, now, now, user ? user.id : null, titleOf(JSON.parse(text)), newId()),
         env.DB.prepare('INSERT INTO versions (plan_id,rev,data,created_at) VALUES (?,1,?,?)').bind(nid, text, now),
       ]);
       return json({ id: nid, rev: 1, updated_at: now }, 201);
@@ -39,8 +44,15 @@ export async function onRequest({ request, env, params }) {
     if (!id) return json({ error: 'not_found' }, 404);
 
     if (!sub && method === 'GET') {
-      const r = await env.DB.prepare('SELECT data,rev,updated_at FROM plans WHERE id=?').bind(id).first();
-      return r ? json({ id, rev: r.rev, updated_at: r.updated_at, data: JSON.parse(r.data) }) : json({ error: 'not_found' }, 404);
+      const r = await env.DB.prepare('SELECT data,rev,updated_at,view_id FROM plans WHERE id=?').bind(id).first();
+      if (!r) return json({ error: 'not_found' }, 404);
+      let view = r.view_id;
+      if (!view) { // 舊資料補上唯讀代碼
+        view = newId();
+        await env.DB.prepare('UPDATE plans SET view_id=? WHERE id=? AND view_id IS NULL').bind(view, id).run();
+        view = (await env.DB.prepare('SELECT view_id FROM plans WHERE id=?').bind(id).first()).view_id;
+      }
+      return json({ id, rev: r.rev, updated_at: r.updated_at, view_id: view, data: JSON.parse(r.data) });
     }
     if (!sub && method === 'PUT') {
       const body = await request.text();
