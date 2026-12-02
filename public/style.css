@@ -16,20 +16,17 @@ dialog.wide h3{margin:8px 0 2px;font-size:16px}dialog.wide form+form{border-top:
 @media(max-width:760px){.actions{flex-wrap:wrap}.actions button{flex:1 1 30%;white-space:nowrap}.actions .savebtn{flex-basis:100%}.brand{white-space:nowrap;font-size:18px;gap:6px}.brand i{width:30px;height:30px;font-size:22px}}
 details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;font-size:13px;font-weight:700;color:#5f6f58}details .chip{font-size:13px;align-items:flex-start;line-height:1.4}details[open]{max-height:380px;overflow:auto}
 details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;font-size:13px;font-weight:700;color:#5f6f58}details .chip{font-size:13px;align-items:flex-start;line-height:1.4}details[open]{max-height:380px;overflow:auto}
-/* 預覽頁面：保持 A4 比例，但內容較長時（例如課綱指標）自動撐高，避免內容溢出蓋到下一頁 */
-
-
-/* A4 分頁預覽：每頁固定 794×1123px（A4 於 96dpi），以 transform 縮放到容器寬度；內容與 Word 匯出共用分頁 */
+/* A4 預覽：依範本版面，每頁固定 794×1123px（A4 於 96dpi），以 transform 縮放到容器寬度；與 Word 匯出共用分頁（見 paginate.js） */
 #paper{--s:1}
 .sheetwrap{width:calc(794px*var(--s));height:calc(1123px*var(--s));margin:0 auto;position:relative;box-shadow:0 2px 7px #41382b22;background:#fff}
 .sheet{position:absolute;left:0;top:0;width:794px;height:1123px;padding:57px 68px;overflow:hidden;background:#fff;transform:scale(var(--s));transform-origin:0 0}
-.sheet,.pmeasure{font:16px/20px DFKai-SB,"標楷體",BiauKai,"Kaiti TC",serif;color:#343431}
-.stitle{text-align:center;font-size:21.33px;line-height:26.67px;margin:0 0 1px;font-weight:700;height:27px}
-.pt{width:100%;border-collapse:collapse;table-layout:fixed}
-.pt td{border:1px solid #74736b;padding:4.33px 5.67px;white-space:pre-wrap;overflow-wrap:break-word;line-break:strict;vertical-align:middle;line-height:20px}
-.pt .center td,.pt td.center{text-align:center}
-.pt .phrow td{height:220px;padding:4px}.pt img{display:block;margin:0 auto}
-.pmeasure{position:absolute;left:-10000px;top:0;width:658px;visibility:hidden}
+.sheet,.pmeasure{font:14.667px/18px "標楷體","DFKai-SB",BiauKai,"Kaiti TC",serif;color:#000}
+.stitle{text-align:center;font-size:21.33px;line-height:33.33px;height:33.33px;margin:0;font-weight:700}
+.pt{width:657.6px;margin:0 auto;border-collapse:collapse;table-layout:fixed;border:2px solid #000}
+.pt td{border:1px solid #000;padding:0 7.2px;vertical-align:top;white-space:pre-wrap;overflow-wrap:break-word;line-break:strict;line-height:18px}
+.pt td.vc{vertical-align:middle}.pt td.hc{text-align:center}
+.pt td.tnr{font-family:"Times New Roman","標楷體",serif}
+.pt .pp{margin:0}
+.pt img{display:block;margin:0 auto}
+.pmeasure{position:absolute;left:-10000px;top:0;width:794px;padding:0 68px;visibility:hidden}
 .pno{text-align:center;font-size:12px;color:#8a8176;margin:4px 0 14px}
-/* 試教省思與檢討：至少保留約 8 行書寫空間，文字從上方開始（Word 匯出為相同的 2550 twips） */
-.pt .refl td{height:170px;vertical-align:top}

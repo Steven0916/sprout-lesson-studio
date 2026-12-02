@@ -13,6 +13,18 @@ function detect(idea) {
   return best;
 }
 
+// 範本的活動過程為「一.準備活動（含引起動機）／二.發展活動／三.綜合活動／四.延伸活動」
+function buildStages(t, x, k, age) {
+  const bands = bandsOfAge(age) || ['中'];
+  const st = t.stages.map(s => ({ name: s.name, time: String(Math.max(3, Math.round(s.t * k))), body: fill(pick(s.body), x), ind: resolveInd(s.ind, bands) }));
+  return [
+    { name: '準備活動', time: st[0].time, body: '(一)準備與「' + x + '」有關的教具、圖卡與活動場地。\n(二)引起動機：' + st[0].body, ind: st[0].ind },
+    { ...st[1], name: '發展活動' },
+    { ...st[2], name: '綜合活動' },
+    { name: '延伸活動', time: '', body: '將今天的經驗延伸到生活中，邀請幼兒回家與家人分享「' + x + '」的發現。', ind: '' },
+  ];
+}
+
 function generatePlan(idea, age, type) {
   const key = type && TEMPLATES[type] ? type : detect(idea);
   const t = TEMPLATES[key], k = AGE_SCALE[age] || 1;
@@ -26,7 +38,7 @@ function generatePlan(idea, age, type) {
     theme: fill(t.theme, x),
     name: fill(pick(t.names), x),
     goals: t.goals.map(g => fill(g, x)).join('\n'),
-    stages: t.stages.map(s => ({ name: s.name, time: String(Math.max(3, Math.round(s.t * k))), body: fill(pick(s.body), x), ind: resolveInd(s.ind, bandsOfAge(age) || ['中']) })),
+    stages: buildStages(t, x, k, age),
     reflection: '',
     _hint: fill(t.refl, x),
   };
