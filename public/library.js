@@ -38,7 +38,7 @@ $('tlist').onclick = async e => {
   if (use) {
     try {
       const t = await ajax('/api/templates/' + use);
-      const plan = { ...blank(), ...asPlain(t.data), photos: [], ...keepMine() };
+      const plan = withExt({ ...blank(), ...asPlain(t.data), photos: [], ...keepMine() });
       $('tpl').close();
       const go = () => { replace(plan); $('status').textContent = '已套用範本「' + t.name + '」'; };
       if (JSON.stringify(d) === JSON.stringify({ ...blank(), ...keepMine() })) go();

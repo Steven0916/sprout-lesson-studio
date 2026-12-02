@@ -73,7 +73,7 @@ async function openPlan(id) {
     clearTimeout(timer);
     if (planId && dirty) await flush();
     const r = await ajax('/api/plans/' + id);
-    planId = id; rev = r.rev; d = { ...blank(), ...r.data }; tab = 0; dirty = false;
+    planId = id; rev = r.rev; d = withExt({ ...blank(), ...r.data }); tab = 0; dirty = false;
     lastSnap = JSON.stringify(d);
     try { localStorage.setItem(storageKey, lastSnap); } catch {}
     history.pushState(null, '', '?id=' + id);
