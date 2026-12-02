@@ -20,7 +20,7 @@ const lineParas = (t, k = 'p') => cleanText(t).split('\n').map(x => ({ k, t: x }
 function paraSpec(list) {
   return list.map((p, i) => {
     if (p.k === 'h') return { before: i === 0 ? 40 : 60, after: 40 };
-    if (p.k === 'i') { const nx = list[i + 1]; return { before: 20, after: (!nx || nx.k === 'h') ? 120 : 40 }; }
+    if (p.k === 'i') { const nx = list[i + 1]; return { before: p.gs && i > 0 ? 60 : 20, after: (!nx || nx.k === 'h') ? 120 : 40 }; }
     return { before: 0, after: 0 };
   });
 }
@@ -36,7 +36,7 @@ function procBlocks(dd) {
     const ind = cleanText(s.ind).split('\n').map(x => x.trim()).filter(Boolean);
     return {
       left: [{ k: 'h', t: num + '.' + (cleanText(s.name) || '活動') + (time !== '' ? '（' + time + ' 分鐘）' : '') }, ...items],
-      right: ind.length ? [{ k: 'h', t: num + '.' }, ...ind.map(t => ({ k: 'i', t }))] : [],
+      right: ind.map((t, j) => ({ k: 'i', t, gs: j === 0 })),   // gs：該階段的第一條，與前一階段之間留間距
     };
   });
 }
