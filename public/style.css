@@ -31,3 +31,4 @@ details h4{margin:12px 0 4px;font-size:15px;color:#7a5a43}.asp{margin:8px 0 4px;
 .pmeasure{position:absolute;left:-10000px;top:0;width:794px;padding:0 68px;visibility:hidden}
 .pno{text-align:center;font-size:12px;color:#8a8176;margin:4px 0 14px}
 details .bandsel{margin:8px 0 4px;font-size:13px}details .bandsel select{padding:6px 8px}
+.pt tr.nt td{border-top:0}.pt tr.nb td{border-bottom:0}
